@@ -1,0 +1,508 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={The Thue-Morse analogue of Backhouse's constant: a proof of a conjecture of Kimberling (OEIS A225132)},
+  pdfauthor={Sourabh Kumar Soni},
+  pdfsubject={Combinatorics on words; analytic combinatorics},
+  pdfkeywords={Thue-Morse sequence, convolutory inverse, Backhouse's constant, Rouche's theorem, OEIS A225132},
+  pdfcreator={LaTeX}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{mainthm}{Main Theorem}
+\theoremstyle{definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\wind}{wind}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\C}{\mathbb{C}}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!60},
+  stringstyle=\color{black!75},
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  frame=single,
+  framerule=0.3pt,
+  numbers=left,
+  numberstyle=\tiny\color{black!50},
+  literate={é}{{\'e}}1
+}
+
+\title[The Thue--Morse analogue of Backhouse's constant]{The Thue--Morse analogue of Backhouse's constant:\\
+a proof of a conjecture of Kimberling (OEIS A225132)}
+\author{Sourabh Kumar Soni}
+\date{November 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $t(n)$ be the Thue--Morse sequence and let $a(n)$ be the coefficients of the reciprocal power series
+$1/\sum_{n\ge0}t(n+1)x^n$ (OEIS A225132). In 2013 C.~Kimberling conjectured that
+$a(n+1)/a(n)\to-1.405177106052\ldots$. We prove this conjecture.
+More precisely, we show the following.
+The function $G(x)=\sum_{n\ge0}t(n+1)x^n$ has exactly one zero in the disk $|x|<9/10$,
+a simple real zero $x_0=-0.71165406530823624\ldots$.
+We have $a(n)=C\,x_0^{1-n}+\eps_n$ with $|\eps_n|\le(10/9)^{n-1}/0.17$ and an explicit constant $C>0$.
+Consequently $a(n+1)/a(n)\to1/x_0=-1.40517710605204438295\ldots$.
+We also show that the signs of $a(n)$ alternate for every $n$ and that $|a(n)|$ is strictly increasing for $n\ge3$.
+The proof combines Rouch\'e's theorem and Cauchy's coefficient formula with a short certificate.
+Every numerical inequality in the certificate is verified in exact rational arithmetic.
+This is the Thue--Morse analogue of the question that defines Backhouse's constant.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The Thue--Morse sequence is $t(n)=s_2(n)\bmod 2$, where $s_2(n)$ is the number of ones in the binary
+expansion of $n$:
+\[
+(t(n))_{n\ge0}=0,1,1,0,1,0,0,1,1,0,0,1,0,1,1,0,\dots
+\]
+Put
+\[
+G(x):=\sum_{n\ge0}t(n+1)\,x^{n}=1+x+x^{3}+x^{6}+x^{7}+x^{10}+x^{12}+x^{13}+x^{15}+\cdots,
+\]
+and define the integers $a(n)$, $n\ge1$, by
+\begin{equation}\label{eq:def}
+\sum_{n\ge1}a(n)\,x^{n-1}=\frac{1}{G(x)} .
+\end{equation}
+Since $G(0)=1$, we have $a(1)=1$ and $a(n)=-\sum_{k=2}^{n}t(k)\,a(n-k+1)$ for $n\ge2$. This gives
+\[
+(a(n))_{n\ge1}=1,-1,1,-2,3,-4,5,-8,12,-16,22,-32,45,-62,87,-124,175,-244,343,-484,\dots
+\]
+This is entry A225132 of the OEIS~\cite{oeis225132}, the ``convolutory inverse of the Thue--Morse
+sequence'', contributed by C.~Kimberling in 2013 with the following comment.
+
+\begin{conjecture}[Kimberling, 2013]\label{conj}
+$a(n+1)/a(n)\to-1.405177106052\ldots$
+\end{conjecture}
+
+The same construction applied to the primes, i.e.\ to $1/(1+\sum_{n\ge1}p_nx^n)$, is the subject of
+\emph{Backhouse's constant}. N.~Backhouse conjectured that the corresponding ratio has a limit,
+and P.~Flajolet proved it by locating the smallest zero of the denominator
+\cite{backhouse,flajolet,mathworld,oeis72508}.
+Conjecture~\ref{conj} is the Thue--Morse analogue of that question. We settle it.
+
+\begin{mainthm}
+Let $a(n)$ be defined by \eqref{eq:def}.
+\begin{enumerate}
+\item[(a)] $G$ has exactly one zero in the disk $|x|<9/10$. This zero $x_0$ is real and simple, and
+\[
+x_0=-0.71165406530823624398991182400465465\ldots
+\]
+It is the unique root in $|x|<9/10$ of
+$(1-x)^2(1-x^2)(1-x^4)(1-x^8)(1-x^{16})\cdots=1$.
+\item[(b)] Let $C:=-1/(x_0G'(x_0))=0.75326976245174701675925874734\ldots$. Then for every $n\ge1$,
+\[
+\bigl|\,a(n)-C\,x_0^{\,1-n}\bigr|\le\frac{(10/9)^{n-1}}{0.17}.
+\]
+\item[(c)] $\displaystyle\lim_{n\to\infty}\frac{a(n+1)}{a(n)}=\frac1{x_0}=-1.4051771060520443829543836650849823\ldots$.
+In particular Conjecture~\ref{conj} is true. The convergence is geometric, with error $O(0.791^n)$.
+\item[(d)] $(-1)^{n-1}a(n)>0$ for every $n\ge1$, and $|a(n+1)|>|a(n)|$ for every $n\ge3$.
+\end{enumerate}
+All digits displayed are rigorously certified.
+\end{mainthm}
+
+Parts (b) and (d) are stronger than what was conjectured.
+
+\subsection*{Method}
+The unit circle is a natural boundary of $G$ (Remark~\ref{rem:boundary}). So $1/G$ has no global
+partial-fraction expansion, and the decisive point is to certify the zero structure of $G$ in a
+disk that is large enough. We compare $G$ on the circle $|x|=9/10$ with its polynomial truncation
+of degree $255$ (Rouch\'e's theorem). We count the zeros of the truncation by a winding-number
+computation in exact arithmetic. Finally we pass to coefficients by Cauchy's formula,
+as in analytic combinatorics~\cite[Ch.~IV--V]{fs}. Only finitely many explicit inequalities are needed.
+They are checked by a short program (Appendix~\ref{app:code}) that uses exact integer and rational
+arithmetic only, so no floating-point number takes part in any decision. It runs in a few seconds.
+
+\section{The generating function}
+
+\begin{lemma}\label{lem:product}
+Let $P(x):=\prod_{k\ge0}\bigl(1-x^{2^k}\bigr)$. Then $P(x)=\sum_{n\ge0}(-1)^{t(n)}x^n$, and for $|x|<1$
+\[
+G(x)=\frac{1-(1-x)P(x)}{2x(1-x)} .
+\]
+Consequently the zeros of $G$ in $|x|<1$ are exactly the solutions of
+$(1-x)^2\prod_{k\ge1}\bigl(1-x^{2^k}\bigr)=1$ with $x\neq0$.
+\end{lemma}
+
+\begin{proof}
+Expanding the product, every $n\ge0$ arises exactly once, from its binary expansion, with sign
+$(-1)^{s_2(n)}=(-1)^{t(n)}$. Since $(-1)^{t(n)}=1-2t(n)$ and $t(0)=0$,
+\[
+xG(x)=\sum_{n\ge0}t(n)x^n=\tfrac12\Bigl(\tfrac1{1-x}-P(x)\Bigr).
+\]
+This is the displayed formula; the point $x=0$ is removable, with $G(0)=1$. The zeros of $G$ in
+$0<|x|<1$ are the solutions of $(1-x)P(x)=1$, and $(1-x)P(x)=(1-x)^2\prod_{k\ge1}(1-x^{2^k})$.
+\end{proof}
+
+\begin{remark}\label{rem:boundary}
+$G$ has integer coefficients and radius of convergence $1$. It is not a rational function:
+otherwise the bounded integer sequence $(t(n+1))$ would satisfy a linear recurrence and hence be
+eventually periodic, which the Thue--Morse sequence is not~\cite{as}. By the P\'olya--Carlson
+theorem~\cite{carlson}, the unit circle is a natural boundary of $G$.
+\end{remark}
+
+\begin{lemma}[truncation]\label{lem:tail}
+For $N\ge1$ let $G_N(x):=\sum_{n=0}^{N-1}t(n+1)x^n$. For $0<r<1$ and $|x|\le r$,
+\[
+|G(x)-G_N(x)|\le\frac{r^N}{1-r},\qquad
+|G'(x)-G_N'(x)|\le\frac{r^{N-1}\bigl(N-(N-1)r\bigr)}{(1-r)^2}.
+\]
+\end{lemma}
+
+\begin{proof}
+The coefficients of $G$ lie in $\{0,1\}$, so the left-hand sides are at most $\sum_{n\ge N}r^n$ and
+$\sum_{n\ge N}nr^{n-1}=\frac{d}{dr}\frac{r^N}{1-r}$ respectively.
+\end{proof}
+
+\section{Exactly one zero in the disk \texorpdfstring{$|x|<9/10$}{|x|<9/10}}\label{sec:count}
+
+Throughout, we fix the parameters
+\[
+N=256,\qquad R=\tfrac{9}{10},\qquad M=1500,\qquad \mu=\tfrac15,\qquad
+\tau:=\frac{R^N}{1-R}=1.932\ldots\times10^{-11}.
+\]
+
+\begin{lemma}[Lipschitz bound]\label{lem:lip}
+For $|x|=R$ we have $|G_N'(x)|\le L:=\sum_{n=1}^{N-1}n\,t(n+1)\,R^{n-1}$, an explicit rational number with
+$L=49.4496\ldots$
+\end{lemma}
+
+\begin{lemma}[a rational grid on the circle]\label{lem:grid}
+For $s\in\{1,-1\}$ and integers $-M\le j\le M$ put
+\[
+x_{s,j}:=s\,R\,\frac{(M^2-j^2)+2iMj}{M^2+j^2}.
+\]
+These are Gaussian rationals on $|x|=R$, and $x_{s,j}=sRe^{i\theta_j}$ with $\theta_j=2\arctan(j/M)$.
+Take them in the order $x_{1,-M},\dots,x_{1,M}=x_{-1,-M},x_{-1,-M+1},\dots,x_{-1,M}=x_{1,-M}$.
+They then traverse the circle once counterclockwise, and consecutive points are joined by arcs of
+length at most
+\[
+\delta:=2R/M=0.0012.
+\]
+There are $6000$ distinct grid points.
+\end{lemma}
+
+\begin{proof}
+$|(M^2-j^2)+2iMj|=M^2+j^2$. The map $t\mapsto2\arctan t$ has derivative $2/(1+t^2)\le2$, and
+consecutive values of $t=j/M$ differ by $1/M$.
+\end{proof}
+
+\begin{lemma}[winding numbers by quadrant counting]\label{lem:wind}
+For $w\in\C\setminus\{0\}$ let $q(w)\in\{0,1,2,3\}$ be defined by
+$\arg w\in[q\pi/2,(q+1)\pi/2)$. Let $\gamma$ be a closed curve in $\C\setminus\{0\}$ and let
+$w_0,w_1,\dots,w_K=w_0$ be points on $\gamma$, in order. Suppose the subarc of $\gamma$ from $w_j$
+to $w_{j+1}$ lies in the disk $\{|w-w_j|<|w_j|\}$. Then:
+\begin{itemize}
+\item $q(w_{j+1})-q(w_j)\equiv\sigma_j\pmod 4$ for a unique $\sigma_j\in\{-1,0,1\}$;
+\item $\sum_j\sigma_j=4\wind(\gamma,0)$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Seen from the origin, the disk $\{|w-w_j|<\rho\}$ with $\rho<|w_j|$ lies in a sector of half-angle
+$\arcsin(\rho/|w_j|)<\pi/2$ about $\arg w_j$. So along the subarc a continuous branch $\varphi$ of
+the argument changes by less than $\pi/2$ in absolute value, and
+$\lfloor\varphi/(\pi/2)\rfloor$ changes by $\sigma_j\in\{-1,0,1\}$. This change is congruent to
+$q(w_{j+1})-q(w_j)$ modulo $4$. Around the closed curve, $\lfloor\varphi/(\pi/2)\rfloor$ changes in
+total by $4\wind(\gamma,0)$.
+\end{proof}
+
+\begin{proposition}[certified computation]\label{prop:cert}
+The following hold.
+\begin{enumerate}
+\item[(i)] $|G_N(x_{s,j})|\ge\mu$ at all $6000$ grid points.
+\item[(ii)] $L\delta<\mu$; in fact $L\delta=0.05934\ldots$
+\item[(iii)] $\mu-L\delta/2>\tau$; in fact $\mu-L\delta/2=0.17033\ldots$
+\item[(iv)] With $w_j=G_N(x_{s,j})$ in the order of Lemma~\ref{lem:grid}, $\sum_j\sigma_j=4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write a grid point as $x=(U+iV)/W$ with integers $U,V,W$. The Gaussian integer
+$A+iB:=W^{N-1}G_N(x)$ is computed exactly by homogeneous Horner evaluation.
+Condition (i) is the integer inequality $25(A^2+B^2)\ge W^{2N-2}$.
+The quadrant $q(G_N(x))=q(A+iB)$ depends only on the signs of $A$ and $B$.
+Conditions (ii) and (iii) are inequalities between explicit rational numbers.
+All four conditions are verified by the program of Appendix~\ref{app:code}.
+The smallest grid value is $|G_N|\approx0.2126$.
+\end{proof}
+
+\begin{theorem}\label{thm:onezero}
+$G$ has exactly one zero in the open disk $|x|<9/10$, counted with multiplicity. In particular this
+zero is simple. Moreover
+\[
+m_R:=\min_{|x|=R}|G(x)|\ \ge\ \mu-L\delta/2-\tau\ >\ 0.17 .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $x$ lie on the arc between two consecutive grid points $x_{s,j}$ and $x_{s,j+1}$. By
+Lemmas~\ref{lem:lip} and~\ref{lem:grid} and Proposition~\ref{prop:cert}(i),(ii),
+\[
+|G_N(x)-G_N(x_{s,j})|\le L\delta<\mu\le|G_N(x_{s,j})|.
+\]
+So Lemma~\ref{lem:wind} applies to the closed curve $G_N(\{|x|=R\})$, and by
+Proposition~\ref{prop:cert}(iv) its winding number about $0$ is $1$. By the argument principle,
+the polynomial $G_N$ has exactly one zero in $|x|<R$.
+
+Every point of the circle lies within arc length $\delta/2$ of a grid point. Hence
+$\min_{|x|=R}|G_N|\ge\mu-L\delta/2$. By Proposition~\ref{prop:cert}(iii) and
+Lemma~\ref{lem:tail}, this exceeds $\tau\ge|G-G_N|$ on $|x|=R$. By Rouch\'e's theorem $G$ and
+$G_N$ have the same number of zeros in $|x|<R$, namely one. Finally
+$|G|\ge|G_N|-\tau\ge\mu-L\delta/2-\tau$ on $|x|=R$.
+\end{proof}
+
+\section{Locating the zero and the constants}\label{sec:locate}
+
+\begin{lemma}[certified signs]\label{lem:sign}
+Let $x=u/v$ with integers $u$ and $v>0$, $|u|<v$, and put $S:=v^{N-1}G_N(x)\in\mathbb Z$.
+\begin{itemize}
+\item If $S(v-|u|)>|u|^N$, then $G(x)>0$.
+\item If $S(v-|u|)<-|u|^N$, then $G(x)<0$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:tail},
+$|G(x)-G_N(x)|\le|x|^N/(1-|x|)=|u|^N/\bigl(v^{N-1}(v-|u|)\bigr)$.
+\end{proof}
+
+\begin{proposition}\label{prop:x0}
+The zero $x_0$ of Theorem~\ref{thm:onezero} is real. It lies in an explicit interval of
+rationals of width less than $10^{-36}$, which gives
+\[
+x_0=-0.71165406530823624398991182400465465\ldots,\qquad
+\frac1{x_0}=-1.4051771060520443829543836650849823\ldots
+\]
+In particular $-1.405177106053<1/x_0<-1.405177106052$, confirming every digit in Conjecture~\ref{conj}.
+\end{proposition}
+
+\begin{proof}
+Lemma~\ref{lem:sign} certifies $G(-18/25)<0<G(-7/10)$. So $G$ has a real zero in
+$(-0.72,-0.70)$, and by Theorem~\ref{thm:onezero} this zero is $x_0$. Then $114$ steps of exact
+bisection over dyadic rationals, each step certified by Lemma~\ref{lem:sign}, give the stated
+bracket. Since $x\mapsto1/x$ is decreasing on $(-\infty,0)$, the bracket for $1/x_0$ follows.
+\end{proof}
+
+\begin{proposition}\label{prop:const}
+$G'(x_0)=1.86543676129845617124977947232\ldots>0$, and
+\[
+C:=\frac{-1}{x_0G'(x_0)}=0.75326976245174701675925874734\ldots>0 .
+\]
+\end{proposition}
+
+\begin{proof}
+Let $[\xi_-,\xi_+]$ be the bracket of Proposition~\ref{prop:x0} and $\rho:=|\xi_-|$.
+We compute $G_N'(\xi_-)$ exactly.
+Using $\sum_{n}n(n-1)\rho^{n-2}\le2/(1-\rho)^3$, we get
+$|G_N'(x_0)-G_N'(\xi_-)|\le(\xi_+-\xi_-)\cdot2/(1-\rho)^3$.
+Lemma~\ref{lem:tail} bounds $|G'(x_0)-G_N'(x_0)|$.
+Interval arithmetic with rationals then encloses $x_0G'(x_0)<0$ and hence $C$.
+\end{proof}
+
+\section{Coefficient asymptotics and proof of the Main Theorem}\label{sec:asym}
+
+\begin{proposition}\label{prop:cauchy}
+For every $n\ge0$,
+\[
+a(n+1)=C\,x_0^{-n}+\eps_n,\qquad |\eps_n|\le\frac{R^{-n}}{m_R}<\frac{(10/9)^n}{0.17}.
+\]
+\end{proposition}
+
+\begin{proof}
+$F:=1/G=\sum_{n\ge0}a(n+1)x^n$ is meromorphic in $|x|<1$. By Theorem~\ref{thm:onezero}, its only
+pole in $|x|\le R$ is the simple pole at $x_0$, with residue $1/G'(x_0)$. By the residue theorem,
+\[
+\frac1{2\pi i}\oint_{|x|=R}\frac{F(x)}{x^{n+1}}\,dx
+=a(n+1)+\Res_{x=x_0}\frac{F(x)}{x^{n+1}}
+=a(n+1)+\frac{1}{G'(x_0)\,x_0^{\,n+1}} .
+\]
+So $a(n+1)=Cx_0^{-n}+\eps_n$, where $\eps_n$ is the integral. On $|x|=R$ we have $|F|\le1/m_R$, so
+$|\eps_n|\le R\cdot m_R^{-1}R^{-n-1}=R^{-n}/m_R$.
+\end{proof}
+
+\begin{proof}[Proof of the Main Theorem]
+\emph{Part (a)} is Theorem~\ref{thm:onezero} together with Proposition~\ref{prop:x0} and
+Lemma~\ref{lem:product}.
+
+\emph{Part (b)} is Proposition~\ref{prop:cauchy} with $n$ replaced by $n-1$.
+
+\emph{Part (c).} We have $R/|x_0|\ge R/|\xi_-|>1.2646$, so $\eps_n=o(|x_0|^{-n})$, and
+\[
+\frac{a(n+2)}{a(n+1)}-\frac1{x_0}=\frac{\eps_{n+1}-\eps_n/x_0}{Cx_0^{-n}+\eps_n}
+=O\!\left(\Bigl(\frac{|x_0|}{R}\Bigr)^{n}\right),\qquad \frac{|x_0|}{R}<0.791 .
+\]
+
+\emph{Part (d).} There are three steps.
+\begin{itemize}
+\item \emph{Signs.} If $(R/|x_0|)^n>1/(Cm_R)$, then $|\eps_n|<C|x_0|^{-n}$, so
+$\operatorname{sign}a(n+1)=\operatorname{sign}x_0^{-n}=(-1)^n$. By the certified bounds this holds
+for all $n\ge n_1=9$.
+\item \emph{Growth.} We have
+$|a(n+2)|-|a(n+1)|\ge C|x_0|^{-n}\bigl(|x_0|^{-1}-1\bigr)-(R^{-n-1}+R^{-n})/m_R$.
+The right-hand side is positive as soon as
+$(R/|x_0|)^n>(1+R^{-1})/\bigl(Cm_R(|x_0|^{-1}-1)\bigr)$, which holds for all $n\ge n_2=16$.
+\item \emph{Small $n$.} The program computes $a(1),\dots,a(418)$ exactly. It checks
+$(-1)^{n-1}a(n)>0$ for $1\le n\le417$ and $|a(n+1)|>|a(n)|$ for $3\le n\le416$.
+\end{itemize}
+Since $|a(1)|=|a(2)|=|a(3)|=1$, the bound $n\ge3$ is sharp.
+\end{proof}
+
+\section{The certificate}\label{sec:cert}
+
+The program \texttt{certify\_a225132.py} (Appendix~\ref{app:code}) uses only Python integers and
+\texttt{fractions.Fraction}. It verifies Proposition~\ref{prop:cert}, carries out the bisection of
+Proposition~\ref{prop:x0} and the enclosures of Proposition~\ref{prop:const}, and computes the
+thresholds $n_1$ and $n_2$. It also performs the finite checks in the proof of part~(d).
+Floating-point numbers occur only in printed approximations. The run ends with
+\texttt{ALL CHECKS PASSED} after about $2.5$ seconds on a laptop. The main certified quantities are:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+quantity & certified value or bound\\
+\midrule
+smallest grid value of $|G_N|$ & $\ge\mu=0.2$ \ (actual $\approx0.2126$)\\
+$L\delta$ & $0.05934\ldots<\mu$\\
+lower bound for $\min_{|x|=9/10}|G|$ & $m_R\ge0.17033$\\
+tail $\tau=R^{256}/(1-R)$ & $1.93\times10^{-11}$\\
+winding number of $G_N$ on $|x|=9/10$ & $1$\\
+$x_0$ & $-0.71165406530823624398991182400465465\ldots$\\
+$1/x_0$ & $-1.4051771060520443829543836650849823\ldots$\\
+$G'(x_0)$ & $1.86543676129845617124977947232\ldots$\\
+$C$ & $0.75326976245174701675925874734\ldots$\\
+thresholds & $n_1=9$, \ $n_2=16$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The parameters are far from critical. Numerically, $\min_{|x|=r}|G|$ is about $0.154$, $0.221$,
+$0.249$ and $0.213$ for $r=0.8$, $0.85$, $0.88$ and $0.9$. The value $R=9/10$ was chosen to make
+$R/|x_0|$ large while keeping a comfortable margin.
+
+\section{Numerical remarks}\label{sec:num}
+
+Figure~\ref{fig:zeros} shows the zeros of $G$ in $|x|<0.97$, obtained (non-rigorously) as the
+common roots of the truncations $G_{512}$ and $G_{1024}$. Apart from $x_0$ there are two conjugate
+pairs, of moduli $0.93252\ldots$ and $0.95374\ldots$. So the true rate of convergence in part~(c)
+is about $(|x_0|/0.93252)^n\approx0.763^n$, and the ratios settle quickly. For example,
+$a(417)/a(416)$ already agrees with $1/x_0$ to $30$ digits.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=2.4]
+  \draw[black!30] (-1.18,0) -- (1.18,0);
+  \draw[black!30] (0,-1.18) -- (0,1.18);
+  \draw[dashed, black!60] (0,0) circle (1);
+  \draw[blue!70!black, thick] (0,0) circle (0.9);
+  \node[blue!70!black, font=\footnotesize] at (0.40,0.52) {$|x|=9/10$};
+  \node[black!60, font=\footnotesize] at (0.92,-0.92) {$|x|=1$};
+  \foreach \x/\y in {0.086791571301/0.928474850267, 0.086791571301/-0.928474850267,
+                     -0.673936332966/0.674861625354, -0.673936332966/-0.674861625354}
+    \fill[black!75] (\x,\y) circle (0.022);
+  \fill[red!80!black] (-0.711654065308,0) circle (0.035);
+  \node[red!80!black, font=\footnotesize, above] at (-0.7117,0.04) {$x_0$};
+\end{tikzpicture}
+\caption{Zeros of $G$ in $|x|<0.97$. Only $x_0$ lies inside the certified circle $|x|=9/10$.}
+\label{fig:zeros}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{@{}rl@{}}
+\toprule
+$n$ & $a(n+1)/a(n)$\\
+\midrule
+$5$ & $-1.333333333333\ldots$\\
+$10$ & $-1.375000000000$\\
+$20$ & $-1.402892561983\ldots$\\
+$30$ & $-1.405452035886\ldots$\\
+$40$ & $-1.405164446610\ldots$\\
+$50$ & $-1.405177082412\ldots$\\
+\midrule
+limit & $-1.405177106052\ldots$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Concluding remarks}
+
+\emph{Status.} As of 28 November 2026 the OEIS entry still states the ratio limit as a conjecture.
+We found no proof in the literature.
+
+\emph{Stronger statements.} The exact sign alternation and the monotone growth of $|a(n)|$ in
+part~(d), and the explicit error term in part~(b), go beyond the conjecture.
+
+\emph{Possible extensions.} Kimberling posted conjectures of the same shape for other sequences,
+e.g.\ the convolutory inverse of the nonprimes (A225127). The method used here should apply
+whenever the coefficients are explicitly bounded: a certified Rouch\'e comparison with a truncation,
+followed by Cauchy's formula. We do not claim those cases here.
+
+\begin{thebibliography}{99}
+
+\bibitem{as}
+J.-P.~Allouche and J.~Shallit, \emph{Automatic Sequences: Theory, Applications, Generalizations},
+Cambridge University Press, 2003.
+
+\bibitem{backhouse}
+N.~Backhouse, \emph{Formal reciprocal of a prime power series}, unpublished note, 1995.
+
+\bibitem{carlson}
+F.~Carlson, \"Uber Potenzreihen mit ganzzahligen Koeffizienten, \emph{Math.\ Z.} \textbf{9} (1921), 1--13.
+
+\bibitem{flajolet}
+P.~Flajolet, \emph{On the existence and the computation of Backhouse's constant},
+unpublished manuscript, 1995.
+
+\bibitem{fs}
+P.~Flajolet and R.~Sedgewick, \emph{Analytic Combinatorics}, Cambridge University Press, 2009.
+
+\bibitem{henrici}
+P.~Henrici, \emph{Applied and Computational Complex Analysis}, Vol.~1, Wiley, 1974.
+
+\bibitem{oeis225132}
+OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, entry A225132
+(\emph{Convolutory inverse of the Thue Morse sequence}), \url{https://oeis.org/A225132}.
+
+\bibitem{oeis72508}
+OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, entries A030018 and A072508,
+\url{https://oeis.org/A072508}.
+
+\bibitem{mathworld}
+E.~W.~Weisstein, \emph{Backhouse's Constant}, MathWorld,
+\url{https://mathworld.wolfram.com/BackhousesConstant.html}.
+
+\end{thebibliography}
+
+\appendix
+\section{The certificate program}\label{app:code}
+
+The complete program is listed below. It is also available as \texttt{code/certify\_a225132.py}
+in the accompanying repository. Run it with \texttt{python3 certify\_a225132.py}.
+
+\lstinputlisting{../code/certify_a225132.py}
+
+\end{document}
